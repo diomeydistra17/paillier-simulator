@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Interaktif Kriptosistem Paillier | TRPL - 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+        }
+        .step-badge {
+            background: linear-gradient(135deg, #0284c7, #0d9488);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-cyan-500 selection:text-white">
+
+    <!-- Header Banner -->
+    <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 mono">TRPL - 2026</span>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Partially Homomorphic Encryption</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white mt-1 tracking-tight">Simulator Kriptosistem Paillier</h1>
+            </div>
+            <div class="text-left sm:text-right text-xs sm:text-sm text-slate-400">
+                <p class="font-medium text-slate-200">Dio Meydistra Ginting</p>
+                <p>Politeknik Negeri Medan &bull; D-IV TRPL</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-8">
+
+        <!-- Intro / Preset Banner -->
+        <section class="glass-card rounded-2xl p-6 glow-cyan">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1 max-w-2xl">
+                    <h2 class="text-lg font-semibold text-white">Demonstrasi Komputasi Data Terenkripsi (<span class="text-cyan-400">Additive Homomorphic</span>)</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Uji coba langsung mekanisme aritmetika modular di atas grup <span class="mono text-cyan-300">ℤ*<sub>n²</sub></span> tanpa mendekripsi pesan asli. Gunakan nilai bawaan laporan (<span class="mono text-amber-300">p = 7, q = 11, m₁ = 15, m₂ = 22</span>) atau masukkan bilangan prima pilihan Anda sendiri.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button onclick="loadPresetDefault()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium transition shadow-lg shadow-cyan-900/40 cursor-pointer">
+                        Reset Nilai Laporan (p=7, q=11)
+                    </button>
+                    <button onclick="loadPresetMedium()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition cursor-pointer">
+                        Coba Prima Lain (p=13, q=17)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHAP 1: KEY GENERATION -->
+        <section class="glass-card rounded-2xl p-6 space-y-5">
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                <span class="step-badge w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm">1</span>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Pembangkitan Kunci (<span class="text-cyan-400">Key Generation</span>)</h3>
+                    <p class="text-xs text-slate-400">Pilih dua bilangan prima berbeda <em>p</em> dan <em>q</em> dengan syarat gcd(pq, (p-1)(q-1)) = 1</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <!-- Inputs -->
+                <div class="md:col-span-5 space-y-4 bg-slate-900/70 p-5 rounded-xl border border-slate-800">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Bilangan Prima (p)</label>
+                            <input type="number" id="inputP" value="7" min="3" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Bilangan Prima (q)</label>
+                            <input type="number" id="inputQ" value="11" min="3" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                    <button onclick="runAll()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-semibold text-sm transition cursor-pointer shadow-md">
+                        Bangkitkan Kunci &amp; Hitung Ulang
+                    </button>
+                    <div id="keyError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-800/70 rounded-lg p-3"></div>
+                </div>
+
+                <!-- Key Outputs -->
+                <div class="md:col-span-7 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-cyan-950/30 border border-cyan-500/30">
+                            <span class="text-xs uppercase tracking-wider text-cyan-400 font-semibold">Kunci Publik (n, g)</span>
+                            <div id="pubKeyDisplay" class="text-2xl font-bold text-white mono mt-1">(77, 78)</div>
+                            <p id="modulusSqDisplay" class="text-xs text-slate-400 mono mt-1">Modulus n² = 5929</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-amber-950/25 border border-amber-500/30">
+                            <span class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Kunci Privat (λ, μ)</span>
+                            <div id="privKeyDisplay" class="text-2xl font-bold text-white mono mt-1">(30, 18)</div>
+                            <p id="lambdaDetailDisplay" class="text-xs text-slate-400 mono mt-1">λ = lcm(6, 10) = 30</p>
+                        </div>
+                    </div>
+                    <div id="keyStepsLog" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 mono space-y-1.5 leading-relaxed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHAP 2: ENCRYPTION -->
+        <section class="glass-card rounded-2xl p-6 space-y-5">
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                <span class="step-badge w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm">2</span>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Enkripsi Probabilistik (<span class="text-cyan-400">Encryption</span>)</h3>
+                    <p class="text-xs text-slate-400">Rumus: <span class="mono text-slate-300">c = g<sup>m</sup> · r<sup>n</sup> mod n²</span> dengan syarat <span class="mono text-slate-300">0 ≤ m &lt; n</span> dan <span class="mono text-slate-300">gcd(r, n) = 1</span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Pesan 1 -->
+                <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-semibold text-white text-sm">Pesan Pertama (m₁)</h4>
+                        <span class="text-xs text-cyan-400 mono" id="rangeHint1">Rentang: 0 ≤ m₁ &lt; 77</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Plaintext (m₁)</label>
+                            <input type="number" id="inputM1" value="15" min="0" oninput="runAll()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Acak (r₁)</label>
+                            <div class="flex gap-1.5">
+                                <input type="number" id="inputR1" value="4" min="1" oninput="runAll()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                                <button onclick="randomizeR(1)" title="Acak r₁ baru" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-semibold border border-slate-700 cursor-pointer">↻</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
+                        <div class="text-xs text-slate-400">Hasil Ciphertext c₁:</div>
+                        <div id="c1Output" class="text-xl font-bold text-cyan-400 mono mt-0.5">478</div>
+                        <div id="c1Step" class="text-xs text-slate-400 mono mt-2 leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- Pesan 2 -->
+                <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-semibold text-white text-sm">Pesan Kedua (m₂)</h4>
+                        <span class="text-xs text-cyan-400 mono" id="rangeHint2">Rentang: 0 ≤ m₂ &lt; 77</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Plaintext (m₂)</label>
+                            <input type="number" id="inputM2" value="22" min="0" oninput="runAll()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Acak (r₂)</label>
+                            <div class="flex gap-1.5">
+                                <input type="number" id="inputR2" value="9" min="1" oninput="runAll()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white mono focus:outline-none focus:border-cyan-500">
+                                <button onclick="randomizeR(2)" title="Acak r₂ baru" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 text-xs font-semibold border border-slate-700 cursor-pointer">↻</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800">
+                        <div class="text-xs text-slate-400">Hasil Ciphertext c₂:</div>
+                        <div id="c2Output" class="text-xl font-bold text-cyan-400 mono mt-0.5">81</div>
+                        <div id="c2Step" class="text-xs text-slate-400 mono mt-2 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="encError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-800/70 rounded-lg p-3"></div>
+        </section>
+
+        <!-- TAHAP 3 & 4: HOMOMORPHIC EVALUATION & DECRYPTION -->
+        <section class="glass-card rounded-2xl p-6 space-y-5">
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                <span class="step-badge w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm">3</span>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Evaluasi Homomorfik &amp; Pembuktian Dekripsi</h3>
+                    <p class="text-xs text-slate-400">Komputasi dilakukan oleh server pada domain terenkripsi, lalu didekripsi oleh pemilik kunci privat</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Penjumlahan Homomorfik -->
+                <div class="p-5 rounded-xl bg-slate-900/80 border border-emerald-500/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 text-xs font-semibold">Operasi 1: Penjumlahan Homomorfik</span>
+                        <span class="text-xs text-slate-400 mono">D(c₁ · c₂ mod n²)</span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 mono text-xs">
+                        <div class="text-slate-400">// 1. Evaluasi di Server (Tanpa Kunci Privat)</div>
+                        <div id="homoAddCalc" class="text-cyan-300"></div>
+                        <div class="text-slate-400 pt-2">// 2. Dekripsi oleh Pemilik Kunci Privat</div>
+                        <div id="homoAddDecStep" class="text-slate-300 leading-relaxed"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-emerald-950/35 border border-emerald-500/40">
+                        <div>
+                            <div class="text-xs text-emerald-300">Hasil Dekripsi (m<sub>sum</sub>)</div>
+                            <div id="mSumResult" class="text-2xl font-bold text-white mono">37</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">Target (m₁ + m₂) mod n</div>
+                            <div id="mSumExpected" class="text-lg font-semibold text-emerald-400 mono">37 ✓ Terbukti</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perkalian Skalar -->
+                <div class="p-5 rounded-xl bg-slate-900/80 border border-indigo-500/30 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-400 text-xs font-semibold">Operasi 2: Perkalian Skalar</span>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs text-slate-300">Konstanta k:</label>
+                            <input type="number" id="inputK" value="3" min="1" max="50" oninput="runAll()" class="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white mono text-xs text-center focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 mono text-xs">
+                        <div class="text-slate-400">// 1. Evaluasi di Server: c<sub>mult</sub> = c₁<sup>k</sup> mod n²</div>
+                        <div id="scalarMultCalc" class="text-indigo-300"></div>
+                        <div class="text-slate-400 pt-2">// 2. Dekripsi oleh Pemilik Kunci Privat</div>
+                        <div id="scalarMultDecStep" class="text-slate-300 leading-relaxed"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-indigo-950/35 border border-indigo-500/40">
+                        <div>
+                            <div class="text-xs text-indigo-300">Hasil Dekripsi (m<sub>mult</sub>)</div>
+                            <div id="mMultResult" class="text-2xl font-bold text-white mono">45</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">Target (k · m₁) mod n</div>
+                            <div id="mMultExpected" class="text-lg font-semibold text-indigo-400 mono">45 ✓ Terbukti</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t border-slate-800/80 text-center text-xs text-slate-500">
+        Laporan Projek &amp; Showcase Teknis Kriptografi Modern &bull; Disusun oleh Dio Meydistra Ginting (TRPL - 2026)
+    </footer>
+
+    <script>
+        // BigInt Modular Arithmetic Helpers
+        function gcd(a, b) {
+            a = a < 0n ? -a : a;
+            b = b < 0n ? -b : b;
+            while (b > 0n) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+
+        function lcm(a, b) {
+            if (a === 0n || b === 0n) return 0n;
+            return (a * b) / gcd(a, b);
+        }
+
+        function modPow(base, exp, mod) {
+            if (mod === 1n) return 0n;
+            let result = 1n;
+            base = ((base % mod) + mod) % mod;
+            while (exp > 0n) {
+                if (exp % 2n === 1n) {
+                    result = (result * base) % mod;
+                }
+                exp = exp >> 1n;
+                base = (base * base) % mod;
+            }
+            return result;
+        }
+
+        function modInverse(a, m) {
+            let m0 = m, t, q;
+            let x0 = 0n, x1 = 1n;
+            if (m === 1n) return 0n;
+            a = ((a % m) + m) % m;
+            if (gcd(a, m) !== 1n) return null;
+            while (a > 1n) {
+                q = a / m;
+                t = m;
+                m = a % m;
+                a = t;
+                t = x0;
+                x0 = x1 - q * x0;
+                x1 = t;
+            }
+            if (x1 < 0n) x1 += m0;
+            return x1;
+        }
+
+        function isPrime(num) {
+            if (num < 2n) return false;
+            if (num === 2n || num === 3n) return true;
+            if (num % 2n === 0n || num % 3n === 0n) return false;
+            for (let i = 5n; i * i <= num; i += 6n) {
+                if (num % i === 0n || num % (i + 2n) === 0n) return false;
+            }
+            return true;
+        }
+
+        function L_func(x, n) {
+            return (x - 1n) / n;
+        }
+
+        function loadPresetDefault() {
+            document.getElementById('inputP').value = 7;
+            document.getElementById('inputQ').value = 11;
+            document.getElementById('inputM1').value = 15;
+            document.getElementById('inputR1').value = 4;
+            document.getElementById('inputM2').value = 22;
+            document.getElementById('inputR2').value = 9;
+            document.getElementById('inputK').value = 3;
+            runAll();
+        }
+
+        function loadPresetMedium() {
+            document.getElementById('inputP').value = 13;
+            document.getElementById('inputQ').value = 17;
+            document.getElementById('inputM1').value = 42;
+            document.getElementById('inputR1').value = 5;
+            document.getElementById('inputM2').value = 68;
+            document.getElementById('inputR2').value = 11;
+            document.getElementById('inputK').value = 4;
+            runAll();
+        }
+
+        function randomizeR(which) {
+            const pVal = BigInt(document.getElementById('inputP').value || 7);
+            const qVal = BigInt(document.getElementById('inputQ').value || 11);
+            const n = pVal * qVal;
+            if (n <= 3n) return;
+            let candidate = 2n;
+            for (let tries = 0; tries < 100; tries++) {
+                const rand = BigInt(Math.floor(Math.random() * Number(n - 2n))) + 2n;
+                if (gcd(rand, n) === 1n) {
+                    candidate = rand;
+                    break;
+                }
+            }
+            document.getElementById(which === 1 ? 'inputR1' : 'inputR2').value = candidate.toString();
+            runAll();
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            if (msg) {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function runAll() {
+            const pRaw = document.getElementById('inputP').value;
+            const qRaw = document.getElementById('inputQ').value;
+            if (!pRaw || !qRaw) return;
+
+            const p = BigInt(pRaw);
+            const q = BigInt(qRaw);
+
+            if (!isPrime(p) || !isPrime(q)) {
+                showError('keyError', 'Galat: Pastikan p dan q keduanya merupakan bilangan prima.');
+                return;
+            }
+            if (p === q) {
+                showError('keyError', 'Galat: Bilangan prima p dan q tidak boleh sama (p ≠ q).');
+                return;
+            }
+
+            const n = p * q;
+            const phi = (p - 1n) * (q - 1n);
+            if (gcd(n, phi) !== 1n) {
+                showError('keyError', `Galat: gcd(${n}, ${phi}) ≠ 1. Pilih pasangan bilangan prima lain.`);
+                return;
+            }
+            showError('keyError', null);
+
+            const nSq = n * n;
+            const lam = lcm(p - 1n, q - 1n);
+            const g = n + 1n;
+            const uKey = modPow(g, lam, nSq);
+            const lKey = L_func(uKey, n);
+            const mu = modInverse(lKey, n);
+
+            document.getElementById('pubKeyDisplay').textContent = `(${n}, ${g})`;
+            document.getElementById('modulusSqDisplay').textContent = `Modulus n² = ${nSq}`;
+            document.getElementById('privKeyDisplay').textContent = `(${lam}, ${mu})`;
+            document.getElementById('lambdaDetailDisplay').textContent = `λ = lcm(${p - 1n}, ${q - 1n}) = ${lam}`;
+            document.getElementById('rangeHint1').textContent = `Rentang: 0 ≤ m₁ < ${n}`;
+            document.getElementById('rangeHint2').textContent = `Rentang: 0 ≤ m₂ < ${n}`;
+
+            document.getElementById('keyStepsLog').innerHTML = `
+                <div>• n = ${p} × ${q} = <span class="text-white font-semibold">${n}</span>, sehingga n² = <span class="text-white font-semibold">${nSq}</span></div>
+                <div>• Generator g = n + 1 = <span class="text-cyan-400 font-semibold">${g}</span></div>
+                <div>• u = g<sup>λ</sup> mod n² = ${g}<sup>${lam}</sup> mod ${nSq} = <span class="text-white">${uKey}</span> → L(${uKey}) = (${uKey} - 1) / ${n} = <span class="text-white">${lKey}</span></div>
+                <div>• μ = L(u)<sup>-1</sup> mod n = ${lKey}<sup>-1</sup> mod ${n} = <span class="text-amber-400 font-semibold">${mu}</span></div>
+            `;
+
+            // Encryption
+            const m1 = BigInt(document.getElementById('inputM1').value || 0);
+            const r1 = BigInt(document.getElementById('inputR1').value || 1);
+            const m2 = BigInt(document.getElementById('inputM2').value || 0);
+            const r2 = BigInt(document.getElementById('inputR2').value || 1);
+            const k = BigInt(document.getElementById('inputK').value || 1);
+
+            if (m1 < 0n || m1 >= n || m2 < 0n || m2 >= n) {
+                showError('encError', `Galat: Pesan m₁ dan m₂ harus berada dalam rentang 0 ≤ m < ${n}.`);
+                return;
+            }
+            if (r1 <= 0n || r1 >= n || gcd(r1, n) !== 1n || r2 <= 0n || r2 >= n || gcd(r2, n) !== 1n) {
+                showError('encError', `Galat: Parameter acak r₁ dan r₂ harus memenuhi 0 < r < ${n} dan gcd(r, ${n}) = 1.`);
+                return;
+            }
+            showError('encError', null);
+
+            const gm1 = modPow(g, m1, nSq);
+            const rn1 = modPow(r1, n, nSq);
+            const c1 = (gm1 * rn1) % nSq;
+
+            const gm2 = modPow(g, m2, nSq);
+            const rn2 = modPow(r2, n, nSq);
+            const c2 = (gm2 * rn2) % nSq;
+
+            document.getElementById('c1Output').textContent = c1.toString();
+            document.getElementById('c1Step').innerHTML = `${g}<sup>${m1}</sup> mod ${nSq} = ${gm1}<br>${r1}<sup>${n}</sup> mod ${nSq} = ${rn1}<br>c₁ = (${gm1} × ${rn1}) mod ${nSq} = <span class="text-white">${c1}</span>`;
+
+            document.getElementById('c2Output').textContent = c2.toString();
+            document.getElementById('c2Step').innerHTML = `${g}<sup>${m2}</sup> mod ${nSq} = ${gm2}<br>${r2}<sup>${n}</sup> mod ${nSq} = ${rn2}<br>c₂ = (${gm2} × ${rn2}) mod ${nSq} = <span class="text-white">${c2}</span>`;
+
+            // Homomorphic Addition
+            const cSum = (c1 * c2) % nSq;
+            const uSum = modPow(cSum, lam, nSq);
+            const lSum = L_func(uSum, n);
+            const mSum = (lSum * mu) % n;
+            const expectedSum = (m1 + m2) % n;
+
+            document.getElementById('homoAddCalc').innerHTML = `c<sub>sum</sub> = (${c1} × ${c2}) mod ${nSq} = <span class="text-white font-bold">${cSum}</span>`;
+            document.getElementById('homoAddDecStep').innerHTML = `
+                u = ${cSum}<sup>${lam}</sup> mod ${nSq} = ${uSum}<br>
+                L(${uSum}) = (${uSum} - 1) / ${n} = ${lSum}<br>
+                m<sub>sum</sub> = (${lSum} × ${mu}) mod ${n} = <span class="text-emerald-400 font-bold">${mSum}</span>
+            `;
+            document.getElementById('mSumResult').textContent = mSum.toString();
+            document.getElementById('mSumExpected').textContent = `${expectedSum} ${mSum === expectedSum ? '✓ Terbukti' : '✗'}`;
+
+            // Scalar Multiplication
+            const cMult = modPow(c1, k, nSq);
+            const uMult = modPow(cMult, lam, nSq);
+            const lMult = L_func(uMult, n);
+            const mMult = (lMult * mu) % n;
+            const expectedMult = (k * m1) % n;
+
+            document.getElementById('scalarMultCalc').innerHTML = `c<sub>mult</sub> = ${c1}<sup>${k}</sup> mod ${nSq} = <span class="text-white font-bold">${cMult}</span>`;
+            document.getElementById('scalarMultDecStep').innerHTML = `
+                u = ${cMult}<sup>${lam}</sup> mod ${nSq} = ${uMult}<br>
+                L(${uMult}) = (${uMult} - 1) / ${n} = ${lMult}<br>
+                m<sub>mult</sub> = (${lMult} × ${mu}) mod ${n} = <span class="text-indigo-400 font-bold">${mMult}</span>
+            `;
+            document.getElementById('mMultResult').textContent = mMult.toString();
+            document.getElementById('mMultExpected').textContent = `${expectedMult} ${mMult === expectedMult ? '✓ Terbukti' : '✗'}`;
+        }
+
+        window.addEventListener('DOMContentLoaded', runAll);
+    </script>
+</body>
+</html>
